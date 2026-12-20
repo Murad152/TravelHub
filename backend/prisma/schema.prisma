@@ -1,0 +1,14 @@
+// Prisma schema — cədvəllər: users, countries, cities, destinations, categories,
+// tours, tour_images, tour_dates, bookings, booking_guests, payments, reviews,
+// favorites, coupons, coupon_usages, blog_posts, company_settings
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// TODO: Modelləri və əlaqələri əlavə edin (həftə 1)

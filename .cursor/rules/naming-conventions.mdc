@@ -1,0 +1,9 @@
+---
+description: Adlandırma qaydaları
+globs: **
+---
+
+- Fayllar: kebab-case (`tour-card.tsx`, `auth.service.ts`).
+- React komponentlər: PascalCase.
+- DB cədvəlləri: snake_case (Prisma `@@map` ilə uyğunlaşdırın).
+- REST: plural resurs adları (`/tours`, `/bookings`).

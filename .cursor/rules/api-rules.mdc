@@ -1,0 +1,9 @@
+---
+description: API qaydaları
+globs: backend/**
+---
+
+- Düzgün HTTP status kodları (201 create, 404 not found, 403 forbidden).
+- Siyahı endpointlərində search, filter, pagination dəstəyi.
+- Qiymət və boş yer yoxlaması yalnız backend-də (xüsusilə booking).
+- Zod ilə request body/query validasiyası.

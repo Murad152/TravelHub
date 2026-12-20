@@ -1,0 +1,10 @@
+---
+description: TravelHub layihə arxitekturası
+globs: **
+alwaysApply: true
+---
+
+- Monorepo: `frontend/` (Next.js) və `backend/` (Express) ayrıdır.
+- Frontend heç vaxt birbaşa PostgreSQL/Prisma ilə işləməməlidir; yalnız `/api/v1` REST API.
+- Backend modul əsaslı: `backend/src/modules/<name>/` (routes, controller, service, validation).
+- API prefix: `/api/v1`.

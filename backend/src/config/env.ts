@@ -1,0 +1,1 @@
+// Zod ilə env validasiyası (sonra əlavə edin)

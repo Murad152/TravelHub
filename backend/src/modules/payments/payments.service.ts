@@ -1,0 +1,1 @@
+// Ödəniş simulyasiyası — kart məlumatı saxlanmır

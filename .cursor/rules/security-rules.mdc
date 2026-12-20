@@ -1,0 +1,9 @@
+---
+description: Təhlükəsizlik
+globs: backend/**,frontend/**
+---
+
+- Şifrələr bcrypt; JWT/session sırları `.env`-də.
+- Rol əsaslı authorization: Guest, Customer, Manager, Super Admin.
+- Rate limiting, CORS, input validation mütləqdir.
+- Ödəniş simulyasiyası — kart məlumatı saxlanmır.

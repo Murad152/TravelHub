@@ -1,0 +1,8 @@
+---
+description: TypeScript standartları
+globs: **/*.{ts,tsx}
+---
+
+- `strict` rejimi aktiv qalsın.
+- `any` istifadəsindən qaçın; API cavabları üçün type/interface təyin edin.
+- Async funksiyalarda xətaları üstdəki layerdə idarə edin (controller → middleware).

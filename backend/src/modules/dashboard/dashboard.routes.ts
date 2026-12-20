@@ -1,0 +1,1 @@
+// Statistika: müştəri/tur/rezervasiya sayı, gəlir, aylıq satış

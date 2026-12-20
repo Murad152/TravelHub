@@ -1,0 +1,8 @@
+---
+description: Database və Prisma
+globs: backend/prisma/**,backend/src/**/*.ts
+---
+
+- Migrations versiyalı saxlanılmalıdır; schema dəyişikliyindən sonra `prisma migrate dev`.
+- Rezervasiya yaradılarkən son boş yerlər üçün PostgreSQL transaction.
+- SQL tapşırıqları: `backend/prisma/queries.sql`.

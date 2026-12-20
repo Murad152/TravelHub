@@ -1,0 +1,1 @@
+// Rezervasiya + transaction məntiqi burada

@@ -1,0 +1,8 @@
+---
+description: Xəta idarəetməsi
+globs: backend/**
+---
+
+- Mərkəzi `error.middleware.ts` — vahid JSON format: `{ message, code?, details? }`.
+- Prisma və validasiya xətalarını istifadəçiyə uyğun mesaja çevirin.
+- 500-də daxili stack trace client-ə göndərilməməlidir.
