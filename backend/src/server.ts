@@ -1,10 +1,8 @@
-// Express server entry — app.ts-də konfiqurasiya olunur
+import { env } from './config/env.js';
 import { createApp } from './app.js';
-
-const PORT = Number(process.env.PORT) || 4000;
 
 const app = createApp();
 
-app.listen(PORT, () => {
-  console.log(`TravelHub API listening on http://localhost:${PORT}/api/v1`);
+app.listen(env.PORT, () => {
+  console.log(`TravelHub API: http://localhost:${env.PORT}/api/v1`);
 });

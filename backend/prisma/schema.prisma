@@ -1,6 +1,4 @@
-// Prisma schema — cədvəllər: users, countries, cities, destinations, categories,
-// tours, tour_images, tour_dates, bookings, booking_guests, payments, reviews,
-// favorites, coupons, coupon_usages, blog_posts, company_settings
+// TravelHub — PostgreSQL schema (tapşırıq 5)
 
 generator client {
   provider = "prisma-client-js"
@@ -11,4 +9,409 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// TODO: Modelləri və əlaqələri əlavə edin (həftə 1)
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum UserRole {
+  CUSTOMER
+  MANAGER
+  SUPER_ADMIN
+
+  @@map("user_role")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+
+  @@map("booking_status")
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+
+  @@map("payment_status")
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+
+  @@map("discount_type")
+}
+
+// ---------------------------------------------------------------------------
+// users
+// ---------------------------------------------------------------------------
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  firstName    String   @map("first_name") @db.VarChar(100)
+  lastName     String   @map("last_name") @db.VarChar(100)
+  phone        String?  @db.VarChar(30)
+  role         UserRole @default(CUSTOMER)
+  avatarUrl    String?  @map("avatar_url") @db.VarChar(500)
+  isActive     Boolean  @default(true) @map("is_active")
+
+  passwordResetToken   String?   @map("password_reset_token") @db.VarChar(255)
+  passwordResetExpires DateTime? @map("password_reset_expires") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  bookings     Booking[]
+  reviews      Review[]
+  favorites    Favorite[]
+  couponUsages CouponUsage[]
+  blogPosts    BlogPost[]
+
+  @@index([role])
+  @@map("users")
+}
+
+// ---------------------------------------------------------------------------
+// countries → cities
+// ---------------------------------------------------------------------------
+
+model Country {
+  id   String @id @default(uuid()) @db.Uuid
+  name String @db.VarChar(120)
+  code String @unique @db.VarChar(3) // ISO 3166-1 alpha-2/3, məs: AZ, TR
+  slug String @unique @db.VarChar(120)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  cities       City[]
+  destinations Destination[]
+
+  @@map("countries")
+}
+
+model City {
+  id        String @id @default(uuid()) @db.Uuid
+  countryId String @map("country_id") @db.Uuid
+  name      String @db.VarChar(120)
+  slug      String @db.VarChar(120)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  country      Country       @relation(fields: [countryId], references: [id], onDelete: Restrict)
+  tours        Tour[]
+  destinations Destination[]
+
+  @@unique([countryId, slug])
+  @@index([countryId])
+  @@map("cities")
+}
+
+// ---------------------------------------------------------------------------
+// destinations, categories
+// ---------------------------------------------------------------------------
+
+model Destination {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @db.VarChar(200)
+  slug        String  @unique @db.VarChar(200)
+  description String? @db.Text
+  imageUrl    String? @map("image_url") @db.VarChar(500)
+  countryId   String? @map("country_id") @db.Uuid
+  cityId      String? @map("city_id") @db.Uuid
+  isActive    Boolean @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  country Country? @relation(fields: [countryId], references: [id], onDelete: SetNull)
+  city    City?    @relation(fields: [cityId], references: [id], onDelete: SetNull)
+  tours   Tour[]
+
+  @@index([countryId])
+  @@index([cityId])
+  @@map("destinations")
+}
+
+model Category {
+  id          String  @id @default(uuid()) @db.Uuid
+  name        String  @db.VarChar(120)
+  slug        String  @unique @db.VarChar(120)
+  description String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  tours Tour[]
+
+  @@map("categories")
+}
+
+// ---------------------------------------------------------------------------
+// tours, tour_images, tour_dates
+// ---------------------------------------------------------------------------
+
+model Tour {
+  id               String  @id @default(uuid()) @db.Uuid
+  title            String  @db.VarChar(250)
+  slug             String  @unique @db.VarChar(250)
+  shortDescription String? @map("short_description") @db.VarChar(500)
+  description      String  @db.Text
+  basePrice        Decimal @map("base_price") @db.Decimal(12, 2)
+  durationDays     Int     @map("duration_days")
+  categoryId       String  @map("category_id") @db.Uuid
+  cityId           String  @map("city_id") @db.Uuid
+  destinationId    String? @map("destination_id") @db.Uuid
+  isActive         Boolean @default(true) @map("is_active")
+  isFeatured       Boolean @default(false) @map("is_featured")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  category    Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  city        City         @relation(fields: [cityId], references: [id], onDelete: Restrict)
+  destination Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  images    TourImage[]
+  dates     TourDate[]
+  reviews   Review[]
+  favorites Favorite[]
+
+  @@index([categoryId])
+  @@index([cityId])
+  @@index([destinationId])
+  @@index([isActive, isFeatured])
+  @@index([basePrice])
+  @@map("tours")
+}
+
+model TourImage {
+  id        String  @id @default(uuid()) @db.Uuid
+  tourId    String  @map("tour_id") @db.Uuid
+  url       String  @db.VarChar(500)
+  altText   String? @map("alt_text") @db.VarChar(255)
+  sortOrder Int     @default(0) @map("sort_order")
+  isPrimary Boolean @default(false) @map("is_primary")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@index([tourId])
+  @@map("tour_images")
+}
+
+model TourDate {
+  id             String   @id @default(uuid()) @db.Uuid
+  tourId         String   @map("tour_id") @db.Uuid
+  startDate      DateTime @map("start_date") @db.Date
+  endDate        DateTime @map("end_date") @db.Date
+  pricePerPerson Decimal? @map("price_per_person") @db.Decimal(12, 2) // null → tour.basePrice
+  capacity       Int
+  reservedSeats  Int      @default(0) @map("reserved_seats")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  tour     Tour      @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  bookings Booking[]
+
+  @@index([tourId, startDate])
+  @@map("tour_dates")
+}
+
+// ---------------------------------------------------------------------------
+// bookings, booking_guests, payments
+// ---------------------------------------------------------------------------
+
+model Booking {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @map("user_id") @db.Uuid
+  tourDateId        String        @map("tour_date_id") @db.Uuid
+  status            BookingStatus @default(PENDING)
+  participantsCount Int           @map("participants_count")
+  subtotalAmount    Decimal       @map("subtotal_amount") @db.Decimal(12, 2)
+  discountAmount    Decimal       @default(0) @map("discount_amount") @db.Decimal(12, 2)
+  totalAmount       Decimal       @map("total_amount") @db.Decimal(12, 2)
+  couponId          String?       @map("coupon_id") @db.Uuid
+  cancelledAt       DateTime?     @map("cancelled_at") @db.Timestamptz
+  notes             String?       @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  tourDate TourDate @relation(fields: [tourDateId], references: [id], onDelete: Restrict)
+  coupon   Coupon?  @relation(fields: [couponId], references: [id], onDelete: SetNull)
+
+  guests       BookingGuest[]
+  payments     Payment[]
+  couponUsages CouponUsage[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([tourDateId])
+  @@index([status])
+  @@map("bookings")
+}
+
+model BookingGuest {
+  id          String    @id @default(uuid()) @db.Uuid
+  bookingId   String    @map("booking_id") @db.Uuid
+  firstName   String    @map("first_name") @db.VarChar(100)
+  lastName    String    @map("last_name") @db.VarChar(100)
+  email       String?   @db.VarChar(255)
+  phone       String?   @db.VarChar(30)
+  dateOfBirth DateTime? @map("date_of_birth") @db.Date
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@map("booking_guests")
+}
+
+model Payment {
+  id            String        @id @default(uuid()) @db.Uuid
+  bookingId     String        @map("booking_id") @db.Uuid
+  amount        Decimal       @db.Decimal(12, 2)
+  status        PaymentStatus @default(PENDING)
+  method        String        @default("simulated") @db.VarChar(50)
+  transactionId String?       @unique @map("transaction_id") @db.VarChar(100)
+  paidAt        DateTime?     @map("paid_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([bookingId])
+  @@index([status])
+  @@map("payments")
+}
+
+// ---------------------------------------------------------------------------
+// reviews, favorites
+// ---------------------------------------------------------------------------
+
+model Review {
+  id      String  @id @default(uuid()) @db.Uuid
+  userId  String  @map("user_id") @db.Uuid
+  tourId  String  @map("tour_id") @db.Uuid
+  rating  Int // 1–5
+  comment String? @db.Text
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tourId])
+  @@index([tourId])
+  @@map("reviews")
+}
+
+model Favorite {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  tourId String @map("tour_id") @db.Uuid
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tour Tour @relation(fields: [tourId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tourId])
+  @@index([userId])
+  @@map("favorites")
+}
+
+// ---------------------------------------------------------------------------
+// coupons, coupon_usages
+// ---------------------------------------------------------------------------
+
+model Coupon {
+  id             String       @id @default(uuid()) @db.Uuid
+  code           String       @unique @db.VarChar(50)
+  description    String?      @db.VarChar(255)
+  discountType   DiscountType @map("discount_type")
+  discountValue  Decimal      @map("discount_value") @db.Decimal(12, 2)
+  minOrderAmount Decimal?     @map("min_order_amount") @db.Decimal(12, 2)
+  maxUses        Int?         @map("max_uses")
+  usedCount      Int          @default(0) @map("used_count")
+  validFrom      DateTime     @map("valid_from") @db.Timestamptz
+  validUntil     DateTime     @map("valid_until") @db.Timestamptz
+  isActive       Boolean      @default(true) @map("is_active")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  bookings     Booking[]
+  couponUsages CouponUsage[]
+
+  @@index([isActive, validFrom, validUntil])
+  @@map("coupons")
+}
+
+model CouponUsage {
+  id        String   @id @default(uuid()) @db.Uuid
+  couponId  String   @map("coupon_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  bookingId String   @map("booking_id") @db.Uuid
+  usedAt    DateTime @default(now()) @map("used_at") @db.Timestamptz
+
+  coupon  Coupon  @relation(fields: [couponId], references: [id], onDelete: Restrict)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@unique([bookingId])
+  @@index([couponId])
+  @@index([userId])
+  @@map("coupon_usages")
+}
+
+// ---------------------------------------------------------------------------
+// blog_posts, company_settings
+// ---------------------------------------------------------------------------
+
+model BlogPost {
+  id            String    @id @default(uuid()) @db.Uuid
+  title         String    @db.VarChar(250)
+  slug          String    @unique @db.VarChar(250)
+  excerpt       String?   @db.VarChar(500)
+  content       String    @db.Text
+  coverImageUrl String?   @map("cover_image_url") @db.VarChar(500)
+  authorId      String?   @map("author_id") @db.Uuid
+  isPublished   Boolean   @default(false) @map("is_published")
+  publishedAt   DateTime? @map("published_at") @db.Timestamptz
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@map("blog_posts")
+}
+
+model CompanySettings {
+  id          String  @id @default(uuid()) @db.Uuid
+  companyName String  @map("company_name") @db.VarChar(200)
+  email       String  @db.VarChar(255)
+  phone       String? @db.VarChar(30)
+  address     String? @db.Text
+  logoUrl     String? @map("logo_url") @db.VarChar(500)
+  websiteUrl  String? @map("website_url") @db.VarChar(500)
+  aboutText   String? @map("about_text") @db.Text
+  socialLinks Json?   @map("social_links") // { facebook, instagram, linkedin, ... }
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("company_settings")
+}

@@ -1,0 +1,180 @@
+{
+  "info": {
+    "name": "TravelHub Week 1 — 5 CRUD API",
+    "description": "Base URL: http://localhost:4000/api/v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "countryId", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "cityId", "value": "" },
+    { "key": "destinationId", "value": "" },
+    { "key": "tourId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0 — Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "url": "http://localhost:4000/health"
+          }
+        },
+        {
+          "name": "GET /api/v1",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "1 — Countries CRUD",
+      "item": [
+        {
+          "name": "List countries",
+          "request": { "method": "GET", "url": "{{baseUrl}}/countries?page=1&limit=10" }
+        },
+        {
+          "name": "Create country",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const j = pm.response.json();",
+                  "if (j.id) pm.collectionVariables.set('countryId', j.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Gürcüstan\",\n  \"code\": \"GE\",\n  \"slug\": \"gurcustan\"\n}"
+            },
+            "url": "{{baseUrl}}/countries"
+          }
+        },
+        {
+          "name": "Get country by id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/countries/{{countryId}}" }
+        },
+        {
+          "name": "Update country",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Gürcüstan (Updated)\"\n}" },
+            "url": "{{baseUrl}}/countries/{{countryId}}"
+          }
+        },
+        {
+          "name": "Delete country",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/countries/{{countryId}}" }
+        }
+      ]
+    },
+    {
+      "name": "2 — Categories CRUD",
+      "item": [
+        {
+          "name": "List categories",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categories" }
+        },
+        {
+          "name": "Create category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": ["const j = pm.response.json(); if (j.id) pm.collectionVariables.set('categoryId', j.id);"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dəniz\",\n  \"slug\": \"deniz\",\n  \"description\": \"Dəniz turları\"\n}"
+            },
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "Get / Update / Delete",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categories/{{categoryId}}" }
+        }
+      ]
+    },
+    {
+      "name": "3 — Cities CRUD",
+      "item": [
+        {
+          "name": "List cities",
+          "request": { "method": "GET", "url": "{{baseUrl}}/cities?countryId={{countryId}}" }
+        },
+        {
+          "name": "Create city",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"countryId\": \"COUNTRY_UUID_BURAYA\",\n  \"name\": \"Gəncə\",\n  \"slug\": \"gence\"\n}"
+            },
+            "url": "{{baseUrl}}/cities"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 — Destinations CRUD",
+      "item": [
+        {
+          "name": "List destinations",
+          "request": { "method": "GET", "url": "{{baseUrl}}/destinations" }
+        },
+        {
+          "name": "Create destination",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Şəki\",\n  \"slug\": \"seki\",\n  \"description\": \"Tarixi mərkəz\",\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/destinations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 — Tours CRUD",
+      "item": [
+        {
+          "name": "List tours (filter/sort)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/tours?page=1&limit=10&sortBy=price_asc&search=baki"
+          }
+        },
+        {
+          "name": "Featured tours",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tours/featured" }
+        },
+        {
+          "name": "Get tour by id",
+          "request": { "method": "GET", "url": "{{baseUrl}}/tours/TOUR_UUID" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: travelhub-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: travelhub
+      POSTGRES_PASSWORD: travelhub
+      POSTGRES_DB: travelhub
+    ports:
+      - '5432:5432'
+    volumes:
+      - travelhub_pg_data:/var/lib/postgresql/data
+
+volumes:
+  travelhub_pg_data:

@@ -30,14 +30,19 @@ travelhub/
 - PostgreSQL
 - pnpm və ya npm
 
-### Backend
+### Backend (Supabase PostgreSQL)
 
 ```bash
 cd backend
 cp .env.example .env
-# .env daxilində DATABASE_URL və JWT_SECRET doldurun
+# DATABASE_URL — Supabase Dashboard → Database → Direct connection URI
+```
+
+Ətraflı: [docs/SUPABASE.md](./docs/SUPABASE.md)
+
+```bash
 npm install
-npx prisma migrate dev
+npx prisma migrate deploy
 npx prisma db seed
 npm run dev
 ```
